@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The New Republic 07041776 — A Free Discussion of Ideas</title>
+  <style>
+    :root {
+      --bg: #faf8f3;
+      --ink: #161616;
+      --muted: #4f4b44;
+      --rule: #161616;
+      --light-rule: #cfc8ba;
+      --accent: #7a1c1c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 2rem 1rem 4rem;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: Georgia, "Times New Roman", Times, serif;
+      line-height: 1.6;
+    }
+    .sheet {
+      max-width: 820px;
+      margin: 0 auto;
+      background: #fffdf9;
+      border: 1px solid var(--light-rule);
+      padding: 2.5rem 2.25rem;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+    }
+    header .masthead {
+      text-align: center;
+      border-top: 3px solid var(--rule);
+      border-bottom: 3px solid var(--rule);
+      padding: 1.1rem 0 1rem;
+      margin-bottom: 1.75rem;
+    }
+    .kicker {
+      font-size: 0.78rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.35rem;
+    }
+    h1 {
+      margin: 0;
+      font-size: 2.15rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      line-height: 1.15;
+    }
+    .tagline {
+      margin: 0.35rem 0 0;
+      font-style: italic;
+      font-size: 1.05rem;
+      color: var(--muted);
+    }
+    .meta-bar {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      border-bottom: 1px solid var(--rule);
+      padding-bottom: 0.6rem;
+      margin-bottom: 1.75rem;
+      color: var(--muted);
+    }
+    h2 {
+      font-size: 1.15rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      border-bottom: 1.5px solid var(--rule);
+      padding-bottom: 0.35rem;
+      margin: 2.25rem 0 1rem;
+    }
+    .intro {
+      font-size: 1.03rem;
+      margin-bottom: 1.5rem;
+    }
+    .issue-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .issue-item {
+      padding: 1rem 0;
+      border-bottom: 1px solid var(--light-rule);
+    }
+    .issue-item:last-child { border-bottom: none; }
+    .issue-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .issue-num {
+      font-size: 0.8rem;
+      font-weight: bold;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .issue-date {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-family: "Courier New", Courier, monospace;
+    }
+    .issue-title {
+      display: block;
+      font-size: 1.25rem;
+      font-weight: bold;
+      color: var(--ink);
+      text-decoration: none;
+      margin: 0.2rem 0 0.35rem;
+    }
+    .issue-title:hover {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+    .issue-desc {
+      margin: 0 0 0.45rem;
+      font-size: 0.96rem;
+      color: #2b2925;
+    }
+    .issue-cites {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .pdf-btn {
+      display: inline-block;
+      margin-top: 0.45rem;
+      font-size: 0.82rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      text-decoration: none;
+      border: 1px solid var(--accent);
+      padding: 0.22rem 0.6rem;
+    }
+    .pdf-btn:hover {
+      background: var(--accent);
+      color: #fff;
+    }
+    .ledger-entry {
+      background: #f6f2e9;
+      border-left: 3px solid var(--rule);
+      padding: 0.95rem 1.1rem;
+      margin-bottom: 1rem;
+      font-size: 0.95rem;
+    }
+    .ledger-meta {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 0.35rem;
+    }
+    .status-unanswered {
+      color: var(--accent);
+      font-weight: bold;
+    }
+    .disputation-box {
+      border: 1px solid var(--rule);
+      padding: 1.1rem 1.25rem;
+      background: #faf8f3;
+      font-size: 0.96rem;
+    }
+    footer {
+      margin-top: 2.5rem;
+      padding-top: 1rem;
+      border-top: 2px solid var(--rule);
+      font-size: 0.85rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <main class="sheet">
+    <header class="masthead">
+      <div class="kicker">Broadsheet Archive &amp; Public Disputation Ledger</div>
+      <h1>The New Republic 07041776</h1>
+      <p class="tagline">a free discussion of ideas</p>
+    </header>
+
+    <div class="meta-bar">
+      <span>Editor: Mark Wells (US Army, Ret.)</span>
+      <span>Permanent Citizen Broadsheets</span>
+      <span>Est. December 2026</span>
+    </div>
+
+    <p class="intro">
+      The Constitution belongs to <em>We the People</em>—not to judicial priesthoods, administrative agencies, or party gatekeepers. Each broadsheet below examines the written text, the founding ratification debates, and the peaceful constitutional remedies available to a sovereign citizenry.
+    </p>
+
+    <h2>Published Broadsheets</h2>
+    <ul class="issue-list" id="issue-list">
+      <!-- Issues 01-05 are preloaded below; any new PDF uploaded to the repo appears automatically -->
+    </ul>
+
+    <h2>Public Correspondence &amp; Open Challenges</h2>
+    <div class="ledger-entry">
+      <div class="ledger-meta">
+        Sent: December 2026 &bull; Recipient: Michael Boldin (Tenth Amendment Center) &bull; Status: <span class="status-unanswered">No Reply Received</span>
+      </div>
+      <p style="margin: 0;">
+        <strong>Premise Posed:</strong> Beginning the constitutional debate with enumerated "rights" concedes popular sovereignty to the institutions claiming final interpretive authority. Peaceful constitutional amendment ("the olive branch petition") and confronting Article III <em>stare decisis</em> directly must precede rhetoric of resistance. Invited a written reply on whether popular sovereignty and binding constitutional amendments belong at the center of restoration work.
+      </p>
+    </div>
+
+    <h2>Submit a Rebuttal or Counter-Brief</h2>
+    <div class="disputation-box">
+      <p style="margin-top: 0;">
+        This broadsheet does not filter out dissent behind credential gates or anonymous comment feeds. If you believe any historical citation, clause reading, or structural conclusion in these issues is mistaken, send a concise written rebuttal (up to 400 words) with your primary sources to:
+      </p>
+      <p style="margin-bottom: 0;">
+        <strong>Email:</strong> <a href="mailto:newrepublic07041776@gmail.com">newrepublic07041776@gmail.com</a><br />
+        Substantive counter-arguments will be published unedited alongside an editorial reply in future issues.
+      </p>
+    </div>
+
+    <footer>
+      <span>The New Republic 07041776</span>
+      <span>Plain Text &bull; Primary Sources &bull; Peaceful Constitutional Remedy</span>
+    </footer>
+  </main>
+
+  <script>
+    const GITHUB_USER = "Brutus76";
+    const REPO_NAME = `${GITHUB_USER}.github.io`;
+
+    const KNOWN_ISSUES = {
+      "TheNewRepublic07041776-Issue01.pdf": {
+        num: "Issue 01",
+        date: "12/13/2026",
+        title: "A Sovereign Nation or a Sovereign Citizenry?",
+        desc: "Brutus XI, XV, XVI, and XVII set against Federalist Nos. 78 and 81: how life-tenured courts broke out of the \"Cases and Controversies\" cage to erect stare decisis and facial invalidation above the written Constitution.",
+        cites: "Sources: U.S. Const. art. III, § 2; Brutus XI & XV (1788); Federalist Nos. 78 & 81 (1788)."
+      },
+      "TheNewRepublic07041776-Issue02.pdf": {
+        num: "Issue 02 — Freedom's Ideas",
+        date: "12/29/2026",
+        title: "The Law",
+        desc: "If just government is instituted by the governed, the law belongs to the people—not to lawyers and judges hiding behind dead languages, invented tests, and the stigma attached to pro se citizens defending their own rights.",
+        cites: "Sources: Declaration of Independence (1776); U.S. Const. pmbl.; Quintanilla et al. (2017); Kroeper et al. (2020)."
+      },
+      "TheNewRepublic07041776-Issue03.pdf": {
+        num: "Issue 03 — Freedom's Ideas",
+        date: "12/30/2026",
+        title: "A Distracted People",
+        desc: "Amusement and selective liberty dull the civic vigilance won in blood—from William Penn's 1670 refusal to remove his hat before the bench to modern contempt of court and public indifference.",
+        cites: "Sources: Trial of William Penn & William Mead (1670); Bushell's Case (1670); 1 Annals of Cong. 757–759 (1789); Neil Postman (1985)."
+      },
+      "TheNewRepublic07041776-Issue04.pdf": {
+        num: "Issue 04 — Freedom's Ideas",
+        date: "12/30/2026",
+        title: "Teaching Lies",
+        desc: "Testing the public-school dogma of \"three separate and coequal branches\" against Article I legislative supremacy, impeachment, appropriations, jurisdictional control, and the legal status of the Preamble.",
+        cites: "Sources: U.S. Const. pmbl., art. I, §§ 1–3, 8, art. III, §§ 1–2; Jacobson v. Massachusetts (1905); Federalist No. 78."
+      },
+      "TheNewRepublic07041776-Issue05.pdf": {
+        num: "Issue 05 — Freedom's Ideas",
+        date: "12/30/2026",
+        title: "An Oath",
+        desc: "The military enlistment oath binds the service member to support and defend the Constitution—not the government, and not the Supreme Court's gloss—and that obligation does not expire at discharge.",
+        cites: "Sources: U.S. Const. art. VI, cl. 3; 10 U.S.C. § 502; 5 U.S.C. § 3331; U.S. ex rel. Toth v. Quarles (1955)."
+      }
+    };
+
+    function parseIssueNumber(filename) {
+      const m = filename.match(/Issue[-_\s]?(\d+)/i);
+      return m ? parseInt(m[1], 10) : 9999;
+    }
+
+    function renderIssues(filenames) {
+      const list = document.getElementById("issue-list");
+      list.innerHTML = "";
+      [...filenames]
+        .sort((a, b) => parseIssueNumber(a) - parseIssueNumber(b) || a.localeCompare(b))
+        .forEach(file => {
+          const meta = KNOWN_ISSUES[file];
+          const issueMatch = file.match(/Issue[-_\s]?(\d+)/i);
+          const numLabel = meta
+            ? meta.num
+            : (issueMatch ? `Issue ${issueMatch[1].padStart(2, "0")}` : "Broadsheet");
+          const cleanTitle = meta
+            ? meta.title
+            : file
+                .replace(/\.pdf$/i, "")
+                .replace(/^TheNewRepublic07041776[-_\s]*/i, "")
+                .replace(/^Issue[-_\s]?\d+\s*[-–—]?\s*/i, "")
+                .replace(/[-_]+/g, " ")
+                .trim() || file.replace(/\.pdf$/i, "");
+
+          const li = document.createElement("li");
+          li.className = "issue-item";
+          li.innerHTML = `
+            <div class="issue-header">
+              <span class="issue-num">${numLabel}</span>
+              ${meta?.date ? `<span class="issue-date">${meta.date}</span>` : ""}
+            </div>
+            <a class="issue-title" href="${encodeURI(file)}" target="_blank">${cleanTitle}</a>
+            ${meta?.desc ? `<p class="issue-desc">${meta.desc}</p>` : ""}
+            ${meta?.cites ? `<div class="issue-cites">${meta.cites}</div>` : ""}
+            <a class="pdf-btn" href="${encodeURI(file)}" target="_blank">Read / Print Broadsheet (PDF)</a>
+          `;
+          list.appendChild(li);
+        });
+    }
+
+    renderIssues(Object.keys(KNOWN_ISSUES));
+
+    fetch(`https://api.github.com/repos/${GITHUB_USER}/${REPO_NAME}/contents/`)
+      .then(res => (res.ok ? res.json() : null))
+      .then(files => {
+        if (!Array.isArray(files)) return;
+        const pdfs = files
+          .filter(f => f.type === "file" && /\.pdf$/i.test(f.name))
+          .map(f => f.name);
+        if (pdfs.length) renderIssues(pdfs);
+      })
+      .catch(() => {});
+  </script>
+</body>
+</html>
