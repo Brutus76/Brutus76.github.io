@@ -13,7 +13,7 @@
       --light-rule: #cfc8ba;
       --accent: #7a1c1c;
     }
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
     body {
       margin: 0;
       padding: 2rem 1rem 4rem;
@@ -195,6 +195,17 @@
     const GITHUB_USER = "Brutus76";
     const REPO_NAME = `${GITHUB_USER}.github.io`;
 
+    const FALLBACK_FILES = [
+      "TheNewRepublic07041776-Issue01.pdf",
+      "TheNewRepublic07041776-Issue02.pdf",
+      "TheNewRepublic07041776-Issue03.pdf",
+      "TheNewRepublic07041776-Issue04.pdf",
+      "TheNewRepublic07041776-Issue05.pdf",
+      "TheNewRepublic07041776-Issue06.pdf",
+      "TheNewRepublic07041776-Issue07.pdf",
+      "TheNewRepublic07041776-Issue08.pdf"
+    ];
+
     const ISSUE_OVERRIDES = {
       8: {
         title: "Why pay for Freedom?"
@@ -204,6 +215,19 @@
     if (window.pdfjsLib) {
       pdfjsLib.GlobalWorkerOptions.workerSrc =
         "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function escapeRegExp(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     }
 
     function parseIssueNumber(filename) {
@@ -228,10 +252,9 @@
     async function extractPdfMeta(filename) {
       const issueNumber = parseIssueNumber(filename);
       const override = ISSUE_OVERRIDES[issueNumber] || {};
-      const fallbackNum = (() => {
-        const m = filename.match(/Issue[-_\s]?(\d+)/i);
-        return m ? `Issue ${m[1].padStart(2, "0")}` : "Broadsheet";
-      })();
+      const fallbackNum = issueNumber !== 9999
+        ? `Issue ${String(issueNumber).padStart(2, "0")}`
+        : "Broadsheet";
       const fallbackTitle = override.title || filename
         .replace(/\.pdf$/i, "")
         .replace(/^TheNewRepublic07041776[-_\s]*/i, "")
@@ -258,7 +281,6 @@
           ? `Issue ${issueMatch[1].padStart(2, "0")}${hasFreedom ? " — Freedom's Ideas" : ""}`
           : fallbackNum;
 
-        // Ignore "07041776" from the masthead when finding the issue date
         const allDates = clean.match(/\b\d{8}\b/g) || [];
         const rawDate = allDates.find(d => d !== "07041776") || "";
         const date = rawDate ? formatDateMMDDYYYY(rawDate) : "";
@@ -271,7 +293,7 @@
           rest = rest.replace(/^(\d{8}\s*)?(FREEDOM['’]S IDEAS\s*)?/i, "").trim();
           if (override.title) {
             title = override.title;
-            body = rest.replace(override.title, " ").trim();
+            body = rest.replace(new RegExp(escapeRegExp(override.title), "i"), " ").trim();
           } else {
             const titleMatch = rest.match(/^(.{3,90}?\??)\s+([A-Z][a-z].*)$/);
             if (titleMatch) {
@@ -293,3 +315,51 @@
           num,
           date,
           title,
+          desc: makeSummary(prose),
+          cites: cites ? `Sources: ${cites}` : ""
+        };
+      } catch {
+        return { file: filename, num: fallbackNum, date: "", title: fallbackTitle, desc: "", cites: "" };
+      }
+    }
+
+    async function loadArchive() {
+      const list = document.getElementById("issue-list");
+      let files = [...FALLBACK_FILES];
+
+      try {
+        const res = await fetch(`https://api.github.com/repos/${GITHUB_USER}/${REPO_NAME}/contents/`);
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data)) {
+            const pdfs = data
+              .filter(f => f && f.type === "file" && typeof f.name === "string" && /\.pdf$/i.test(f.name))
+              .map(f => f.name);
+            if (pdfs.length) {
+              files = Array.from(new Set([...pdfs, ...FALLBACK_FILES]));
+            }
+          }
+        }
+      } catch {}
+
+      files.sort((a, b) => parseIssueNumber(a) - parseIssueNumber(b) || a.localeCompare(b));
+      const items = await Promise.all(files.map(extractPdfMeta));
+
+      list.innerHTML = items.map(it => `
+        <li class="issue-item">
+          <div class="issue-header">
+            <span class="issue-num">${escapeHtml(it.num)}</span>
+            ${it.date ? `<span class="issue-date">${escapeHtml(it.date)}</span>` : ""}
+          </div>
+          <a class="issue-title" href="${encodeURI(it.file)}" target="_blank" rel="noopener noreferrer">${escapeHtml(it.title)}</a>
+          ${it.desc ? `<p class="issue-desc">${escapeHtml(it.desc)}</p>` : ""}
+          ${it.cites ? `<div class="issue-cites">${escapeHtml(it.cites)}</div>` : ""}
+          <a class="pdf-btn" href="${encodeURI(it.file)}" target="_blank" rel="noopener noreferrer">Read / Print Broadsheet (PDF)</a>
+        </li>
+      `).join("");
+    }
+
+    loadArchive();
+  </script>
+</body>
+</html>
