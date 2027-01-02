@@ -187,7 +187,7 @@
 
     <h2>Published Broadsheets</h2>
     <ul class="issue-list" id="issue-list">
-      <li class="status-row" id="status-row">Starting sequential archive scan...</li>
+      <li class="status-row" id="status-row">Starting archive scan...</li>
     </ul>
 
     <footer>
@@ -200,7 +200,9 @@
   <script>
     const GITHUB_USER = "Brutus76";
     const REPO_NAME = `${GITHUB_USER}.github.io`;
-    const STEP_DELAY_MS = 300;
+    const STEP_DELAY_MS = 150;
+    const FETCH_TIMEOUT_MS = 3500;
+    const PDF_TIMEOUT_MS = 6000;
     const MAX_ISSUE_PROBE = 99;
     const MAX_CONSECUTIVE_MISSES = 2;
 
@@ -216,9 +218,7 @@
     ];
 
     const ISSUE_OVERRIDES = {
-      8: {
-        title: "Why pay for Freedom?"
-      }
+      8: { title: "Why pay for Freedom?" }
     };
 
     if (window.pdfjsLib) {
@@ -228,6 +228,25 @@
 
     function sleep(ms) {
       return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    function withTimeout(promise, ms, label = "Operation") {
+      return Promise.race([
+        promise,
+        new Promise((_, reject) =>
+          setTimeout(() => reject(new Error(`${label} timed out`)), ms)
+        )
+      ]);
+    }
+
+    async function fetchWithTimeout(url, options = {}, ms = FETCH_TIMEOUT_MS) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), ms);
+      try {
+        return await fetch(url, { ...options, signal: controller.signal });
+      } finally {
+        clearTimeout(timer);
+      }
     }
 
     function escapeHtml(str) {
@@ -269,10 +288,10 @@
     async function pdfExists(filename) {
       const url = encodeURI(filename);
       try {
-        const head = await fetch(url, { method: "HEAD", cache: "no-store" });
+        const head = await fetchWithTimeout(url, { method: "HEAD", cache: "no-store" });
         if (head.ok) return true;
         if (head.status === 405) {
-          const get = await fetch(url, { method: "GET", cache: "no-store" });
+          const get = await fetchWithTimeout(url, { method: "GET", cache: "no-store" });
           return get.ok;
         }
         return false;
@@ -281,33 +300,40 @@
       }
     }
 
-    async function discoverPdfsSequentially(statusEl) {
+    async function discoverPdfs(statusEl) {
       const found = new Set();
 
-      // 1. Check GitHub API first if reachable
+      // 1. Try GitHub API with timeout
       statusEl.textContent = "Checking repository index...";
       try {
-        const res = await fetch(`https://api.github.com/repos/${GITHUB_USER}/${REPO_NAME}/contents/`);
+        const res = await fetchWithTimeout(
+          `https://api.github.com/repos/${GITHUB_USER}/${REPO_NAME}/contents/`
+        );
         if (res.ok) {
           const data = await res.json();
           if (Array.isArray(data)) {
             for (const entry of data) {
-              if (entry && entry.type === "file" && typeof entry.name === "string" && /\.pdf$/i.test(entry.name)) {
+              if (
+                entry &&
+                entry.type === "file" &&
+                typeof entry.name === "string" &&
+                /\.pdf$/i.test(entry.name)
+              ) {
                 found.add(entry.name);
               }
             }
           }
         }
-      } catch {}
+      } catch {
+        // API rate-limited, blocked, or timed out — fall through to probe
+      }
 
-      // 2. Walk one issue number at a time from 01 until consecutive misses stop the scan
-      let misses = 0;
-      for (let n = 1; n <= MAX_ISSUE_PROBE; n++) {
-        const candidate = formatIssueFilename(n);
-        statusEl.textContent = `Probing ${candidate}...`;
-        if (found.has(candidate)) {
-          misses = 0;
-        } else {
+      // 2. Only probe sequentially if the API didn't return anything
+      if (found.size === 0) {
+        let misses = 0;
+        for (let n = 1; n <= MAX_ISSUE_PROBE; n++) {
+          const candidate = formatIssueFilename(n);
+          statusEl.textContent = `Probing ${candidate}...`;
           const exists = await pdfExists(candidate);
           if (exists) {
             found.add(candidate);
@@ -317,10 +343,9 @@
             if (misses >= MAX_CONSECUTIVE_MISSES) break;
           }
         }
-        await sleep(120);
       }
 
-      // 3. Ensure seeded files remain included if offline/file:// blocked HEAD probes
+      // 3. Final offline/blocked fallback
       if (found.size === 0) {
         for (const seed of SEED_FILES) found.add(seed);
       }
@@ -347,7 +372,9 @@
       }
 
       try {
-        const pdf = await pdfjsLib.getDocument(encodeURI(filename)).promise;
+        const loadingTask = pdfjsLib.getDocument(encodeURI(filename));
+        const pdf = await withTimeout(loadingTask.promise, PDF_TIMEOUT_MS, filename);
+
         let fullText = "";
         for (let p = 1; p <= pdf.numPages; p++) {
           const page = await pdf.getPage(p);
@@ -424,19 +451,18 @@
       const list = document.getElementById("issue-list");
       const statusEl = document.getElementById("status-row");
 
-      const files = await discoverPdfsSequentially(statusEl);
-
-      for (let i = 0; i < files.length; i++) {
-        const filename = files[i];
-        statusEl.textContent = `Reading ${filename} (${i + 1} of ${files.length})...`;
-        const meta = await extractPdfMeta(filename);
-        renderIssueItem(list, statusEl, meta);
-        if (i < files.length - 1) {
-          await sleep(STEP_DELAY_MS);
+      try {
+        const files = await discoverPdfs(statusEl);
+        for (let i = 0; i < files.length; i++) {
+          const filename = files[i];
+          statusEl.textContent = `Reading ${filename} (${i + 1} of ${files.length})...`;
+          const meta = await extractPdfMeta(filename);
+          renderIssueItem(list, statusEl, meta);
+          if (i < files.length - 1) await sleep(STEP_DELAY_MS);
         }
+      } finally {
+        if (statusEl && statusEl.parentNode) statusEl.remove();
       }
-
-      statusEl.remove();
     }
 
     loadArchive();
