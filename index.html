@@ -171,6 +171,7 @@
 
     <div class="meta-bar">
       <span>Permanent Citizen Broadsheets</span>
+      <span>Editor: Brutus76</span>
       <span>Est. December 2026</span>
     </div>
 
@@ -184,7 +185,7 @@
     </ul>
 
     <footer>
-      <span>The New Republic 07041776</span>
+      <span>The New Republic 07041776 &bull; Editor: Brutus76</span>
       <span>Plain Text &bull; Primary Sources &bull; Peaceful Constitutional Remedy</span>
     </footer>
   </main>
@@ -193,6 +194,12 @@
   <script>
     const GITHUB_USER = "newrepublic07041776";
     const REPO_NAME = `${GITHUB_USER}.github.io`;
+
+    const ISSUE_OVERRIDES = {
+      8: {
+        title: "Why pay for Freedom?"
+      }
+    };
 
     if (window.pdfjsLib) {
       pdfjsLib.GlobalWorkerOptions.workerSrc =
@@ -219,11 +226,13 @@
     }
 
     async function extractPdfMeta(filename) {
+      const issueNumber = parseIssueNumber(filename);
+      const override = ISSUE_OVERRIDES[issueNumber] || {};
       const fallbackNum = (() => {
         const m = filename.match(/Issue[-_\s]?(\d+)/i);
         return m ? `Issue ${m[1].padStart(2, "0")}` : "Broadsheet";
       })();
-      const fallbackTitle = filename
+      const fallbackTitle = override.title || filename
         .replace(/\.pdf$/i, "")
         .replace(/^TheNewRepublic07041776[-_\s]*/i, "")
         .replace(/[-_]+/g, " ")
@@ -257,10 +266,15 @@
         if (afterTagline.length > 1) {
           let rest = afterTagline.slice(1).join(" ").trim();
           rest = rest.replace(/^(\d{8}\s*)?(FREEDOM'S IDEAS\s*)?/i, "").trim();
-          const titleMatch = rest.match(/^(.{3,90}?\??)\s+([A-Z][a-z].*)$/);
-          if (titleMatch) {
-            title = titleMatch[1].trim();
-            body = titleMatch[2].trim();
+          if (override.title) {
+            title = override.title;
+            body = rest.replace(override.title, " ").trim();
+          } else {
+            const titleMatch = rest.match(/^(.{3,90}?\??)\s+([A-Z][a-z].*)$/);
+            if (titleMatch) {
+              title = titleMatch[1].trim();
+              body = titleMatch[2].trim();
+            }
           }
         }
 
@@ -293,7 +307,8 @@
         "TheNewRepublic07041776-Issue04.pdf",
         "TheNewRepublic07041776-Issue05.pdf",
         "TheNewRepublic07041776-Issue06.pdf",
-        "TheNewRepublic07041776-Issue07.pdf"
+        "TheNewRepublic07041776-Issue07.pdf",
+        "TheNewRepublic07041776-Issue08.pdf"
       ];
 
       try {
