@@ -1,4 +1,4 @@
-<!DOCTYPE html> 
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -147,30 +147,6 @@
       background: var(--accent);
       color: #fff;
     }
-    .ledger-entry {
-      background: #f6f2e9;
-      border-left: 3px solid var(--rule);
-      padding: 0.95rem 1.1rem;
-      margin-bottom: 1rem;
-      font-size: 0.95rem;
-    }
-    .ledger-meta {
-      font-size: 0.82rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--muted);
-      margin-bottom: 0.35rem;
-    }
-    .status-unanswered {
-      color: var(--accent);
-      font-weight: bold;
-    }
-    .disputation-box {
-      border: 1px solid var(--rule);
-      padding: 1.1rem 1.25rem;
-      background: #faf8f3;
-      font-size: 0.96rem;
-    }
     footer {
       margin-top: 2.5rem;
       padding-top: 1rem;
@@ -188,13 +164,12 @@
 <body>
   <main class="sheet">
     <header class="masthead">
-      <div class="kicker">Broadsheet Archive &amp; Public Disputation Ledger</div>
+      <div class="kicker">Broadsheet Archive</div>
       <h1>The New Republic 07041776</h1>
       <p class="tagline">a free discussion of ideas</p>
     </header>
 
     <div class="meta-bar">
-      <span></span>
       <span>Permanent Citizen Broadsheets</span>
       <span>Est. December 2026</span>
     </div>
@@ -207,27 +182,6 @@
     <ul class="issue-list" id="issue-list">
       <li>Loading archive from repository...</li>
     </ul>
-
-    <h2>Public Correspondence &amp; Open Challenges</h2>
-    <div class="ledger-entry">
-      <div class="ledger-meta">
-        Sent: December 2026 &bull; Recipient: Michael Boldin (Tenth Amendment Center) &bull; Status: <span class="status-unanswered">No Reply Received</span>
-      </div>
-      <p style="margin: 0;">
-        <strong>Premise Posed:</strong> Beginning the constitutional debate with enumerated "rights" concedes popular sovereignty to the institutions claiming final interpretive authority. Peaceful constitutional amendment ("the olive branch petition") and confronting Article III <em>stare decisis</em> directly must precede rhetoric of resistance. Invited a written reply on whether popular sovereignty and binding constitutional amendments belong at the center of restoration work.
-      </p>
-    </div>
-
-    <h2>Submit a Rebuttal or Counter-Brief</h2>
-    <div class="disputation-box">
-      <p style="margin-top: 0;">
-        This broadsheet does not filter out dissent behind credential gates or anonymous comment feeds. If you believe any historical citation, clause reading, or structural conclusion in these issues is mistaken, send a concise written rebuttal (up to 400 words) with your primary sources to:
-      </p>
-      <p style="margin-bottom: 0;">
-        <strong>Email:</strong> <a href="mailto:newrepublic07041776@gmail.com">newrepublic07041776@gmail.com</a><br />
-        Substantive counter-arguments will be published unedited alongside an editorial reply in future issues.
-      </p>
-    </div>
 
     <footer>
       <span>The New Republic 07041776</span>
@@ -297,7 +251,6 @@
           : fallbackNum;
         const date = dateMatch ? formatDateMMDDYYYY(dateMatch[1]) : "";
 
-        // Extract title between series/date header and body (or "a free discussion of ideas")
         let title = fallbackTitle;
         let body = clean;
         const afterTagline = clean.split(/a free discussion of ideas/i);
@@ -311,7 +264,6 @@
           }
         }
 
-        // Split off LEARN MORE / KNOW MORE citations and COMMENTS footer
         const learnMatch = body.match(/\b(?:LEARN MORE|KNOW MORE):?\s*(.*?)(?=\s*COMMENTS:|\s*The New Republic 07041776\s*-\s*Issue|\s*$)/i);
         const cites = learnMatch ? learnMatch[1].trim() : "";
         const prose = body
@@ -340,7 +292,8 @@
         "TheNewRepublic07041776-Issue03.pdf",
         "TheNewRepublic07041776-Issue04.pdf",
         "TheNewRepublic07041776-Issue05.pdf",
-        "TheNewRepublic07041776-Issue06.pdf"
+        "TheNewRepublic07041776-Issue06.pdf",
+        "TheNewRepublic07041776-Issue07.pdf"
       ];
 
       try {
