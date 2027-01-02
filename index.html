@@ -262,7 +262,12 @@
     }
 
     function formatIssueFilename(num) {
-      return `TheNewRepublic07041776-Issue${String(num).padStart(2, "0")}.pdf`; }  function formatDateMMDDYYYY(raw) { const m = raw.match(/^(\d{2})(\d{2})(\d{4})$/); return m ? `${m[1]}/${m[2]}/${m[3]}` : raw;
+      return `TheNewRepublic07041776-Issue${String(num).padStart(2, "0")}.pdf`;
+    }
+
+    function formatDateMMDDYYYY(raw) {
+      const m = raw.match(/^(\d{2})(\d{2})(\d{4})$/);
+      return m ? `${m[1]}/${m[2]}/${m[3]}` : raw;
     }
 
     function makeSummary(bodyText) {
@@ -354,7 +359,95 @@
       const issueNumber = parseIssueNumber(filename);
       const override = ISSUE_OVERRIDES[issueNumber] || {};
       const fallbackNum = issueNumber !== 9999
-        ? `Issue ${String(issueNumber).padStart(2, "0")}` : "Broadsheet"; const fallbackTitle = override.title \vert{}\vert{} filename .replace(/\.pdf$/i, "") .replace(/^TheNewRepublic07041776[-_\s]*/i, "") .replace(/[-_]+/g, " ") .trim();  const fallback = { file: filename, num: fallbackNum, date: "", title: fallbackTitle, desc: "", cites: "" };  if (!window.pdfjsLib) return fallback;  let loadingTask = null; let pdfDoc = null; let timer = null;  try { loadingTask = pdfjsLib.getDocument({ url: encodeURI(filename), disableAutoFetch: true, disableStream: false });  const extractPromise = (async () => { pdfDoc = await loadingTask.promise; let fullText = ""; const maxPages = Math.min(pdfDoc.numPages, 10); for (let p = 1; p <= maxPages; p++) { const page = await pdfDoc.getPage(p); const content = await page.getTextContent(); fullText += content.items.map(it => it.str).join(" ") + "\n"; } return fullText; })();  const fullText = await Promise.race([ extractPromise, new Promise((_, reject) => { timer = setTimeout(() => reject(new Error("PDF timeout")), PDF_TOTAL_TIMEOUT_MS); }) ]);  const clean = fullText.replace(/\s+/g, " ").trim(); if (!clean) return fallback;  const issueMatch = clean.match(/\bISSUE\s+(\d+)\b/i); const hasFreedom = /\bFREEDOM['’]S IDEAS\b/i.test(clean); const num = issueNumber !== 9999 ? `Issue ${String(issueNumber).padStart(2, "0")}${hasFreedom ? " — Freedom's Ideas" : ""}` : (issueMatch ? `Issue ${issueMatch[1].padStart(2, "0")}${hasFreedom ? " — Freedom's Ideas" : ""}` : fallbackNum);  const allDates = clean.match(/\b\d{8}\b/g) \vert{}\vert{} []; const rawDate = allDates.find(d => d !== "07041776") \vert{}\vert{} ""; const date = rawDate ? formatDateMMDDYYYY(rawDate) : "";  let title = fallbackTitle; let body = clean; const afterTagline = clean.split(/a free discussion of ideas/i); if (afterTagline.length > 1) { let rest = afterTagline.slice(1).join(" ").trim(); rest = rest.replace(/^(\d{8}\s*)?(FREEDOM['’]S IDEAS\s*)?/i, "").trim(); if (override.title) { title = override.title; body = rest.replace(new RegExp(escapeRegExp(override.title), "i"), " ").trim(); } else { const titleMatch = rest.match(/^(.{3,90}?\??)\s+([A-Z][a-z].*)$/); if (titleMatch) { title = titleMatch[1].trim(); body = titleMatch[2].trim(); } } }  const learnMatch = body.match(/\b(?:LEARN MORE\vert{}KNOW MORE):?\s*(.*?)(?=\s*COMMENTS:\vert{}\s*The New Republic 07041776\s*-\s*Issue\vert{}\s*$)/i); const cites = learnMatch ? learnMatch[1].trim() : ""; const prose = body .replace(/\b(?:LEARN MORE\vert{}KNOW MORE):?[\s\S]*$/i, "") .replace(/\bCOMMENTS:[\s\S]*$/i, "") .trim();  return { file: filename, num, date, title, desc: makeSummary(prose), cites: cites ? `Sources: ${cites}` : ""
+        ? `Issue ${String(issueNumber).padStart(2, "0")}`
+        : "Broadsheet";
+      const fallbackTitle = override.title || filename
+        .replace(/\.pdf$/i, "")
+        .replace(/^TheNewRepublic07041776[-_\s]*/i, "")
+        .replace(/[-_]+/g, " ")
+        .trim();
+
+      const fallback = { file: filename, num: fallbackNum, date: "", title: fallbackTitle, desc: "", cites: "" };
+
+      if (!window.pdfjsLib) return fallback;
+
+      let loadingTask = null;
+      let pdfDoc = null;
+      let timer = null;
+
+      try {
+        loadingTask = pdfjsLib.getDocument({
+          url: encodeURI(filename),
+          disableAutoFetch: true,
+          disableStream: false
+        });
+
+        const extractPromise = (async () => {
+          pdfDoc = await loadingTask.promise;
+          let fullText = "";
+          const maxPages = Math.min(pdfDoc.numPages, 10);
+          for (let p = 1; p <= maxPages; p++) {
+            const page = await pdfDoc.getPage(p);
+            const content = await page.getTextContent();
+            fullText += content.items.map(it => it.str).join(" ") + "\n";
+          }
+          return fullText;
+        })();
+
+        const fullText = await Promise.race([
+          extractPromise,
+          new Promise((_, reject) => {
+            timer = setTimeout(() => reject(new Error("PDF timeout")), PDF_TOTAL_TIMEOUT_MS);
+          })
+        ]);
+
+        const clean = fullText.replace(/\s+/g, " ").trim();
+        if (!clean) return fallback;
+
+        const issueMatch = clean.match(/\bISSUE\s+(\d+)\b/i);
+        const hasFreedom = /\bFREEDOM['’]S IDEAS\b/i.test(clean);
+        const num = issueNumber !== 9999
+          ? `Issue ${String(issueNumber).padStart(2, "0")}${hasFreedom ? " — Freedom's Ideas" : ""}`
+          : (issueMatch
+              ? `Issue ${issueMatch[1].padStart(2, "0")}${hasFreedom ? " — Freedom's Ideas" : ""}`
+              : fallbackNum);
+
+        const allDates = clean.match(/\b\d{8}\b/g) || [];
+        const rawDate = allDates.find(d => d !== "07041776") || "";
+        const date = rawDate ? formatDateMMDDYYYY(rawDate) : "";
+
+        let title = fallbackTitle;
+        let body = clean;
+        const afterTagline = clean.split(/a free discussion of ideas/i);
+        if (afterTagline.length > 1) {
+          let rest = afterTagline.slice(1).join(" ").trim();
+          rest = rest.replace(/^(\d{8}\s*)?(FREEDOM['’]S IDEAS\s*)?/i, "").trim();
+          if (override.title) {
+            title = override.title;
+            body = rest.replace(new RegExp(escapeRegExp(override.title), "i"), " ").trim();
+          } else {
+            const titleMatch = rest.match(/^(.{3,90}?\??)\s+([A-Z][a-z].*)$/);
+            if (titleMatch) {
+              title = titleMatch[1].trim();
+              body = titleMatch[2].trim();
+            }
+          }
+        }
+
+        const learnMatch = body.match(/\b(?:LEARN MORE|KNOW MORE):?\s*(.*?)(?=\s*COMMENTS:|\s*The New Republic 07041776\s*-\s*Issue|\s*$)/i);
+        const cites = learnMatch ? learnMatch[1].trim() : "";
+        const prose = body
+          .replace(/\b(?:LEARN MORE|KNOW MORE):?[\s\S]*$/i, "")
+          .replace(/\bCOMMENTS:[\s\S]*$/i, "")
+          .trim();
+
+        return {
+          file: filename,
+          num,
+          date,
+          title,
+          desc: makeSummary(prose),
+          cites: cites ? `Sources: ${cites}` : ""
         };
       } catch {
         return fallback;
@@ -370,8 +463,36 @@
       li.className = "issue-item";
       li.innerHTML = `
         <div class="issue-header">
-          <span class="issue-num">${escapeHtml(it.num)}</span>${it.date ? `<span class="issue-date">${escapeHtml(it.date)}</span>` : ""}
+          <span class="issue-num">${escapeHtml(it.num)}</span>
+          ${it.date ? `<span class="issue-date">${escapeHtml(it.date)}</span>` : ""}
         </div>
-        <a class="issue-title" href="${encodeURI(it.file)}" target="_blank" rel="noopener noreferrer">${escapeHtml(it.title)}</a>${it.desc ? `<p class="issue-desc">${escapeHtml(it.desc)}</p>` : ""}
+        <a class="issue-title" href="${encodeURI(it.file)}" target="_blank" rel="noopener noreferrer">${escapeHtml(it.title)}</a>
+        ${it.desc ? `<p class="issue-desc">${escapeHtml(it.desc)}</p>` : ""}
         ${it.cites ? `<div class="issue-cites">${escapeHtml(it.cites)}</div>` : ""}
-        <a class="
+        <a class="pdf-btn" href="${encodeURI(it.file)}" target="_blank" rel="noopener noreferrer">Read / Print Broadsheet (PDF)</a>
+      `;
+      list.insertBefore(li, statusEl);
+    }
+
+    async function loadArchive() {
+      const list = document.getElementById("issue-list");
+      const statusEl = document.getElementById("status-row");
+
+      try {
+        const files = await discoverPdfs(statusEl);
+        for (let i = 0; i < files.length; i++) {
+          const filename = files[i];
+          statusEl.textContent = `Reading ${filename} (${i + 1} of ${files.length})...`;
+          const meta = await extractPdfMeta(filename);
+          renderIssueItem(list, statusEl, meta);
+          if (i < files.length - 1) await sleep(STEP_DELAY_MS);
+        }
+      } finally {
+        if (statusEl && statusEl.parentNode) statusEl.remove();
+      }
+    }
+
+    loadArchive();
+  </script>
+</body>
+</html>
