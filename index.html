@@ -87,6 +87,12 @@
       padding: 0;
       margin: 0;
     }
+    .status-row {
+      padding: 0.75rem 0;
+      font-size: 0.9rem;
+      font-style: italic;
+      color: var(--muted);
+    }
     .issue-item {
       padding: 1rem 0;
       border-bottom: 1px solid var(--light-rule);
@@ -181,7 +187,7 @@
 
     <h2>Published Broadsheets</h2>
     <ul class="issue-list" id="issue-list">
-      <li>Loading archive from repository...</li>
+      <li class="status-row" id="status-row">Starting sequential archive scan...</li>
     </ul>
 
     <footer>
@@ -194,8 +200,11 @@
   <script>
     const GITHUB_USER = "Brutus76";
     const REPO_NAME = `${GITHUB_USER}.github.io`;
+    const STEP_DELAY_MS = 300;
+    const MAX_ISSUE_PROBE = 99;
+    const MAX_CONSECUTIVE_MISSES = 2;
 
-    const FALLBACK_FILES = [
+    const SEED_FILES = [
       "TheNewRepublic07041776-Issue01.pdf",
       "TheNewRepublic07041776-Issue02.pdf",
       "TheNewRepublic07041776-Issue03.pdf",
@@ -217,6 +226,10 @@
         "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
     }
 
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
     function escapeHtml(str) {
       return String(str)
         .replace(/&/g, "&amp;")
@@ -235,6 +248,10 @@
       return m ? parseInt(m[1], 10) : 9999;
     }
 
+    function formatIssueFilename(num) {
+      return `TheNewRepublic07041776-Issue${String(num).padStart(2, "0")}.pdf`;
+    }
+
     function formatDateMMDDYYYY(raw) {
       const m = raw.match(/^(\d{2})(\d{2})(\d{4})$/);
       return m ? `${m[1]}/${m[2]}/${m[3]}` : raw;
@@ -247,6 +264,70 @@
         .match(/[^.!?]+[.!?]+(\s|$)/g) || [];
       const summary = sentences.slice(0, 2).join("").trim();
       return summary.length > 340 ? summary.slice(0, 337).trim() + "..." : summary;
+    }
+
+    async function pdfExists(filename) {
+      const url = encodeURI(filename);
+      try {
+        const head = await fetch(url, { method: "HEAD", cache: "no-store" });
+        if (head.ok) return true;
+        if (head.status === 405) {
+          const get = await fetch(url, { method: "GET", cache: "no-store" });
+          return get.ok;
+        }
+        return false;
+      } catch {
+        return false;
+      }
+    }
+
+    async function discoverPdfsSequentially(statusEl) {
+      const found = new Set();
+
+      // 1. Check GitHub API first if reachable
+      statusEl.textContent = "Checking repository index...";
+      try {
+        const res = await fetch(`https://api.github.com/repos/${GITHUB_USER}/${REPO_NAME}/contents/`);
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data)) {
+            for (const entry of data) {
+              if (entry && entry.type === "file" && typeof entry.name === "string" && /\.pdf$/i.test(entry.name)) {
+                found.add(entry.name);
+              }
+            }
+          }
+        }
+      } catch {}
+
+      // 2. Walk one issue number at a time from 01 until consecutive misses stop the scan
+      let misses = 0;
+      for (let n = 1; n <= MAX_ISSUE_PROBE; n++) {
+        const candidate = formatIssueFilename(n);
+        statusEl.textContent = `Probing ${candidate}...`;
+        if (found.has(candidate)) {
+          misses = 0;
+        } else {
+          const exists = await pdfExists(candidate);
+          if (exists) {
+            found.add(candidate);
+            misses = 0;
+          } else if (n > SEED_FILES.length) {
+            misses++;
+            if (misses >= MAX_CONSECUTIVE_MISSES) break;
+          }
+        }
+        await sleep(120);
+      }
+
+      // 3. Ensure seeded files remain included if offline/file:// blocked HEAD probes
+      if (found.size === 0) {
+        for (const seed of SEED_FILES) found.add(seed);
+      }
+
+      return Array.from(found).sort(
+        (a, b) => parseIssueNumber(a) - parseIssueNumber(b) || a.localeCompare(b)
+      );
     }
 
     async function extractPdfMeta(filename) {
@@ -323,40 +404,39 @@
       }
     }
 
+    function renderIssueItem(list, statusEl, it) {
+      const li = document.createElement("li");
+      li.className = "issue-item";
+      li.innerHTML = `
+        <div class="issue-header">
+          <span class="issue-num">${escapeHtml(it.num)}</span>
+          ${it.date ? `<span class="issue-date">${escapeHtml(it.date)}</span>` : ""}
+        </div>
+        <a class="issue-title" href="${encodeURI(it.file)}" target="_blank" rel="noopener noreferrer">${escapeHtml(it.title)}</a>
+        ${it.desc ? `<p class="issue-desc">${escapeHtml(it.desc)}</p>` : ""}
+        ${it.cites ? `<div class="issue-cites">${escapeHtml(it.cites)}</div>` : ""}
+        <a class="pdf-btn" href="${encodeURI(it.file)}" target="_blank" rel="noopener noreferrer">Read / Print Broadsheet (PDF)</a>
+      `;
+      list.insertBefore(li, statusEl);
+    }
+
     async function loadArchive() {
       const list = document.getElementById("issue-list");
-      let files = [...FALLBACK_FILES];
+      const statusEl = document.getElementById("status-row");
 
-      try {
-        const res = await fetch(`https://api.github.com/repos/${GITHUB_USER}/${REPO_NAME}/contents/`);
-        if (res.ok) {
-          const data = await res.json();
-          if (Array.isArray(data)) {
-            const pdfs = data
-              .filter(f => f && f.type === "file" && typeof f.name === "string" && /\.pdf$/i.test(f.name))
-              .map(f => f.name);
-            if (pdfs.length) {
-              files = Array.from(new Set([...pdfs, ...FALLBACK_FILES]));
-            }
-          }
+      const files = await discoverPdfsSequentially(statusEl);
+
+      for (let i = 0; i < files.length; i++) {
+        const filename = files[i];
+        statusEl.textContent = `Reading ${filename} (${i + 1} of ${files.length})...`;
+        const meta = await extractPdfMeta(filename);
+        renderIssueItem(list, statusEl, meta);
+        if (i < files.length - 1) {
+          await sleep(STEP_DELAY_MS);
         }
-      } catch {}
+      }
 
-      files.sort((a, b) => parseIssueNumber(a) - parseIssueNumber(b) || a.localeCompare(b));
-      const items = await Promise.all(files.map(extractPdfMeta));
-
-      list.innerHTML = items.map(it => `
-        <li class="issue-item">
-          <div class="issue-header">
-            <span class="issue-num">${escapeHtml(it.num)}</span>
-            ${it.date ? `<span class="issue-date">${escapeHtml(it.date)}</span>` : ""}
-          </div>
-          <a class="issue-title" href="${encodeURI(it.file)}" target="_blank" rel="noopener noreferrer">${escapeHtml(it.title)}</a>
-          ${it.desc ? `<p class="issue-desc">${escapeHtml(it.desc)}</p>` : ""}
-          ${it.cites ? `<div class="issue-cites">${escapeHtml(it.cites)}</div>` : ""}
-          <a class="pdf-btn" href="${encodeURI(it.file)}" target="_blank" rel="noopener noreferrer">Read / Print Broadsheet (PDF)</a>
-        </li>
-      `).join("");
+      statusEl.remove();
     }
 
     loadArchive();
